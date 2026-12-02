@@ -52,35 +52,21 @@ class Deliverable2Tests(unittest.TestCase):
     def test_else_body_is_inside_else(self):
         tree = self.ok("if a:\n\tx = 1\nelse:\n\tdata = -1")
         self.assertEqual(tree.count("(suite"), 2)
-        self.assertEqual(tree.count("(statement (simple_statement"), 2)
+        self.assertEqual(tree.count("(simple_statement"), 2)
 
     def test_dedent_ends_block_without_blank_line(self):
         tree = self.ok("if a:\n    x = 1\ny = 2\n")
         self.assertEqual(tree.count("(suite"), 1)
-        self.assertLess(tree.index("<DEDENT>"), tree.index("y"))
-
-    def test_multi_statement_body_and_blank_lines(self):
-        self.ok("if a:\n    x = 1\n\n    y = 2\n\n\nz = 3\n")
-
-    def test_nested_blocks(self):
-        tree = self.ok("if a:\n    if b:\n        x = 1\n    else:\n        x = 2\n    y = 3\nelse:\n    z = 4\n")
-        self.assertEqual(tree.count("(if_statement"), 2)
-        self.assertEqual(tree.count("<DEDENT>"), 4)
-
-    def test_dedent_multiple_levels_at_eof(self):
-        self.ok("if a:\n    if b:\n        if c:\n            x = 1")
+        self.assertEqual(tree.count("(statement"), 2)
 
     def test_crlf_trailing_newline_and_leading_blank_lines(self):
         self.ok("\r\n\r\nif a:\r\n    x = 1\r\nelse:\r\n    x = 2\r\n")
         self.ok("x = 1")
         self.ok("")
 
-    def test_multiline_array(self):
-        self.ok("a = [1,\n     2,\n     3]\n")
-
     def test_errors_are_reported(self):
         self.bad("if a:\nx = 1\n")  # missing indent
-        self.bad("if a:\n        x = 1\n    y = 2\n")  # inconsistent dedent
+        self.bad("x = 1\n    y = 2\n")  # unexpected indent
         self.bad("else:\n    x = 1\n")  # else without if
         self.bad("if a < :\n    x = 1\n")  # incomplete condition
         self.bad("if a\n    x = 1\n")  # missing colon

@@ -10,6 +10,7 @@ statement : simple_statement
           | if_statement
           | while_statement
           | for_statement
+          | comment
           ;
 
 simple_statement : assignment
@@ -58,6 +59,8 @@ condition : 'not' condition
           | expr
           ;
 
+comment : MULTILINE_COMMENT | SINGLELINE_COMMENT ;
+
 COMPARE_OP : '<' | '>' | '<=' | '>=' | '==' | '!=' ;
 
 // arithmetic operators (+ - * / %) are literals in expr above
@@ -68,6 +71,10 @@ NUMBER : [0-9]+ ('.' [0-9]+)? ;           // negatives handled by '-' expr
 STRING : '"' ~["\r\n]* '"'
        | '\'' ~['\r\n]* '\''              // 'a' and "a" are both valid strings
        ;
+
+MULTILINE_COMMENT : '\'\'\'' .*? '\'\'\'' ;
+
+SINGLELINE_COMMENT : '#' ~[\r\n] ;
 
 // both swallow blank lines; they differ in how the last line starts
 NEWLINE        : ( '\r'? '\n' [ \t]* )* '\r'? '\n' ;

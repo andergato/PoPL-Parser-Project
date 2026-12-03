@@ -22,8 +22,9 @@ Currently supported (Deliverable 2):
 Currently supported (Deliverable 3, in progress):
 - `while` loops
 - `for` loops over a variable, an array, or `range(...)` with 1-3 arguments
+- Multi line comments `''' ... '''` and single line comments `# ... `
 - A loop body ends when a line returns to column 0
-- Not yet: nested structures and comments
+- Not yet: nested structures
 
 ## Team POPLr Forest
 

@@ -1,17 +1,56 @@
 grammar deliverable3;
 
-// No embedded code, so this runs unchanged in the ANTLR Lab and in any target.
-// A block ends when a line starts at column 0 again: NEWLINE is a line break
-// followed by column 0, NEWLINE_INDENT is a line break followed by indentation.
+// Each indentation level has its own newline token: 
+// NEWLINE = column 0,
+// NEWLINE_INDENT = one tab, NEWLINE_INDENT2 = two tabs, so forth
+// the lexer finds longest match, so a line starting with two tabs becomes NEWLINE_INDENT2.
 
 program : NEWLINE* (statement (NEWLINE statement)* NEWLINE?)? EOF ;
 
+// level 0 (top level)
 statement : simple_statement
-          | if_statement
-          | while_statement
-          | for_statement
           | comment
+          | while_head suite1
+          | for_head suite1
+          | if_head suite1 (NEWLINE elif_head suite1)* (NEWLINE else_head suite1)?
           ;
+
+// level 1 
+suite1 : NEWLINE_INDENT stmt1 (NEWLINE_INDENT stmt1)* ;
+stmt1  : simple_statement
+       | comment
+       | while_head suite2
+       | for_head suite2
+       | if_head suite2 (NEWLINE_INDENT elif_head suite2)* (NEWLINE_INDENT else_head suite2)?
+       ;
+
+// level 2
+suite2 : NEWLINE_INDENT2 stmt2 (NEWLINE_INDENT2 stmt2)* ;
+stmt2  : simple_statement
+       | comment
+       | while_head suite3
+       | for_head suite3
+       | if_head suite3 (NEWLINE_INDENT2 elif_head suite3)* (NEWLINE_INDENT2 else_head suite3)?
+       ;
+
+// level 3 
+suite3 : NEWLINE_INDENT3 stmt3 (NEWLINE_INDENT3 stmt3)* ;
+stmt3  : simple_statement
+       | comment
+       ;
+
+// shared block for logic
+while_head : 'while' condition ':' ;
+for_head   : 'for' ID 'in' iterable ':' ;
+if_head    : 'if' condition ':' ;
+elif_head  : 'elif' condition ':' ;
+else_head  : 'else' ':' ;
+
+iterable : ID
+         | array
+         | range_call
+         ;
+range_call : 'range' '(' expr (',' expr (',' expr)?)? ')' ;
 
 simple_statement : assignment
                  | expr
@@ -34,23 +73,6 @@ atom : ID | NUMBER | STRING | BOOL ;
 array : '[' (array_item (',' array_item)*)? ']' ;
 array_item : expr | array ;
 
-if_statement : 'if' condition ':' suite
-               (NEWLINE 'elif' condition ':' suite)*
-               (NEWLINE 'else' ':' suite)?
-             ;
-
-while_statement : 'while' condition ':' suite ;
-
-// for x in array1:   for i in range(5):   for i in range(0, 5):   for i in [1, 2]:
-for_statement : 'for' ID 'in' iterable ':' suite ;
-iterable : ID
-         | array
-         | range_call
-         ;
-range_call : 'range' '(' expr (',' expr (',' expr)?)? ')' ;
-
-suite : NEWLINE_INDENT simple_statement (NEWLINE_INDENT simple_statement)* ;
-
 condition : 'not' condition
           | expr COMPARE_OP expr
           | '(' condition ')'
@@ -72,11 +94,12 @@ STRING : '"' ~["\r\n]* '"'
        | '\'' ~['\r\n]* '\''              // 'a' and "a" are both valid strings
        ;
 
-MULTILINE_COMMENT : '\'\'\'' .*? '\'\'\'' ;
+MULTILINE_COMMENT  : '\'\'\'' .*? '\'\'\'' ;
+SINGLELINE_COMMENT : '#' ~[\r\n]* ;
 
-SINGLELINE_COMMENT : '#' ~[\r\n]* ; // added kleene star 
-
-// both swallow blank lines; they differ in how the last line starts
-NEWLINE        : ( '\r'? '\n' [ \t]* )* '\r'? '\n' ;
-NEWLINE_INDENT : ( '\r'? '\n' [ \t]* )* '\r'? '\n' [ \t]+ ;
-WS             : [ \t]+ -> skip ;
+// all swallow blank lines; they differ in how many tabs start the next line
+NEWLINE : ( '\r'? '\n' [ \t]* )* '\r'? '\n' ;
+NEWLINE_INDENT : ( '\r'? '\n' [ \t]* )* '\r'? '\n' '\t' ;
+NEWLINE_INDENT2 : ( '\r'? '\n' [ \t]* )* '\r'? '\n' '\t\t' ;
+NEWLINE_INDENT3 : ( '\r'? '\n' [ \t]* )* '\r'? '\n' '\t\t\t' ;
+WS  : [ \t]+ -> skip ;

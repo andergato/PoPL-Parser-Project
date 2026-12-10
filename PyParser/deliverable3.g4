@@ -74,7 +74,7 @@ STRING : '"' ~["\r\n]* '"'
 
 MULTILINE_COMMENT : '\'\'\'' .*? '\'\'\'' ;
 
-SINGLELINE_COMMENT : '#' ~[\r\n] ;
+SINGLELINE_COMMENT : '#' ~[\r\n]* ; // added kleene star 
 
 // both swallow blank lines; they differ in how the last line starts
 NEWLINE        : ( '\r'? '\n' [ \t]* )* '\r'? '\n' ;

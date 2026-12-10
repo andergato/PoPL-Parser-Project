@@ -2,7 +2,9 @@
 
 ## About
 
-**THIS IS A PARTIAL IMPLEMENTATION** Delete this before submitting ;)
+**THIS IS OUR FINAL IMPLEMENTATION! Watch our demo here:**
+
+[POPLr Forest - CMP_SC 4450 POPL Parser Demo Fall 2026](https://youtu.be/IJvGHXBvcds)
 
 Currently supported (Deliverable 1):
 - Addition (`+`)
@@ -19,7 +21,7 @@ Currently supported (Deliverable 2):
 - Indentation-sensitive blocks: an indented block ends when a line returns to column 0 (nested blocks come in Deliverable 3)
 - Subtraction, multiplication, division, modulo, and the other assignment operators (`+=`, `-=`, `*=`, `/=`)
 
-Currently supported (Deliverable 3, in progress):
+Currently supported (Deliverable 3):
 - `while` loops
 - `for` loops over a variable, an array, or `range(...)` with 1-3 arguments
 - Multi line comments `''' ... '''` and single line comments `# ... `

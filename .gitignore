@@ -5,3 +5,4 @@ PyParser/*.interp
 PyParser/*Lexer.py
 PyParser/*Parser.py
 PyParser/*Listener.py
+.DS_Store

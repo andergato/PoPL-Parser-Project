@@ -1,37 +1,46 @@
 grammar deliverable3;
 
-// Each indentation level has its own newline token: 
+// each indentation level has its own newline token:
 // NEWLINE = column 0,
-// NEWLINE_INDENT = one tab, NEWLINE_INDENT2 = two tabs, so forth
-// the lexer finds longest match, so a line starting with two tabs becomes NEWLINE_INDENT2.
+// NEWLINE_INDENT = one level (a tab or 4 spaces), NEWLINE_INDENT2 = two levels, so forth.
+// The lexer finds the longest match, so a line starting with two levels becomes NEWLINE_INDENT2.
 
 program : NEWLINE* (statement (NEWLINE statement)* NEWLINE?)? EOF ;
 
 // level 0 (top level)
 statement : simple_statement
           | comment
-          | while_head suite1
-          | for_head suite1
-          | if_head suite1 (NEWLINE elif_head suite1)* (NEWLINE else_head suite1)?
+          | while_statement
+          | for_statement
+          | if_statement
           ;
+while_statement : while_head suite1 ;
+for_statement   : for_head suite1 ;
+if_statement    : if_head suite1 (NEWLINE elif_head suite1)* (NEWLINE else_head suite1)? ;
 
 // level 1 
 suite1 : NEWLINE_INDENT stmt1 (NEWLINE_INDENT stmt1)* ;
 stmt1  : simple_statement
        | comment
-       | while_head suite2
-       | for_head suite2
-       | if_head suite2 (NEWLINE_INDENT elif_head suite2)* (NEWLINE_INDENT else_head suite2)?
+       | while_stmt1
+       | for_stmt1
+       | if_stmt1
        ;
+while_stmt1 : while_head suite2 ;
+for_stmt1   : for_head suite2 ;
+if_stmt1    : if_head suite2 (NEWLINE_INDENT elif_head suite2)* (NEWLINE_INDENT else_head suite2)? ;
 
 // level 2
 suite2 : NEWLINE_INDENT2 stmt2 (NEWLINE_INDENT2 stmt2)* ;
 stmt2  : simple_statement
        | comment
-       | while_head suite3
-       | for_head suite3
-       | if_head suite3 (NEWLINE_INDENT2 elif_head suite3)* (NEWLINE_INDENT2 else_head suite3)?
+       | while_stmt2
+       | for_stmt2
+       | if_stmt2
        ;
+while_stmt2 : while_head suite3 ;
+for_stmt2   : for_head suite3 ;
+if_stmt2    : if_head suite3 (NEWLINE_INDENT2 elif_head suite3)* (NEWLINE_INDENT2 else_head suite3)? ;
 
 // level 3 
 suite3 : NEWLINE_INDENT3 stmt3 (NEWLINE_INDENT3 stmt3)* ;
@@ -97,9 +106,13 @@ STRING : '"' ~["\r\n]* '"'
 MULTILINE_COMMENT  : '\'\'\'' .*? '\'\'\'' ;
 SINGLELINE_COMMENT : '#' ~[\r\n]* ;
 
-// all swallow blank lines; they differ in how many tabs start the next line
-NEWLINE : ( '\r'? '\n' [ \t]* )* '\r'? '\n' ;
-NEWLINE_INDENT : ( '\r'? '\n' [ \t]* )* '\r'? '\n' '\t' ;
-NEWLINE_INDENT2 : ( '\r'? '\n' [ \t]* )* '\r'? '\n' '\t\t' ;
-NEWLINE_INDENT3 : ( '\r'? '\n' [ \t]* )* '\r'? '\n' '\t\t\t' ;
+// all swallow blank lines, differing on how many indents are at the start
+// one level is either a tab or 4 spaces
+NEWLINE         : BLANK_LINES ;
+NEWLINE_INDENT  : BLANK_LINES LEVEL ;
+NEWLINE_INDENT2 : BLANK_LINES LEVEL LEVEL ;
+NEWLINE_INDENT3 : BLANK_LINES LEVEL LEVEL LEVEL ;
 WS  : [ \t]+ -> skip ;
+
+fragment BLANK_LINES : ( '\r'? '\n' [ \t]* )* '\r'? '\n' ;
+fragment LEVEL       : '\t' | '    ' ;
